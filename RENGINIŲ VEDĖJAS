@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<title>Programos sudėliojimo žaidimas</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(135deg,#ff9ff3,#48dbfb,#1dd1a1);
+  background-size:400% 400%;
+  animation:bg 12s infinite;
+  text-align:center;
+}
+@keyframes bg{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+.card{
+  background:white;
+  margin:40px auto;
+  padding:20px;
+  max-width:900px;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+}
+.screen{display:none}
+button{
+  padding:12px 16px;
+  margin:6px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:15px;
+  background:#ff6b6b;
+  color:white;
+}
+button:hover{background:#ee5253}
+.item{
+  display:inline-block;
+  padding:10px;
+  margin:6px;
+  background:#f1f2f6;
+  border-radius:8px;
+  cursor:pointer;
+}
+.selected{
+  background:#ffe66d;
+}
+</style>
+</head>
+<body>
+
+<div id="start" class="screen" style="display:block">
+<div class="card">
+<h2>🎭 Renginio ir radijo programų žaidimas</h2>
+<p>Sudėliok programas teisinga tvarka!</p>
+<button onclick="startEvent()">Renginio programa</button>
+<button onclick="startRadio()">Radijo programa</button>
+</div>
+</div>
+
+<div id="game" class="screen">
+<div class="card">
+<h3 id="title"></h3>
+<p>Spausk dalis teisinga eilės tvarka</p>
+<div id="items"></div>
+<br>
+<button onclick="finish()">Baigti</button>
+</div>
+</div>
+
+<div id="end" class="screen">
+<div class="card">
+<h2>🏆 Rezultatas</h2>
+<p id="result"></p>
+<button onclick="location.reload()">Žaisti dar kartą</button>
+</div>
+</div>
+
+<script>
+let correctOrder=[];
+let selected=[];
+let mode="";
+
+const eventProgram=[
+"Publikos pasitikimas",
+"Oficialus pasisveikinimas",
+"Renginio pristatymas",
+"Pirmasis pasirodymas",
+"Interaktyvus žaidimas",
+"Svečių kalbos",
+"Muzikinė pertrauka",
+"Pagrindinis šou numeris",
+"Padėkos partneriams",
+"Finalinis atsisveikinimas"
+];
+
+const radioProgram=[
+"Eterio atidarymas",
+"Klausytojų pasveikinimas",
+"Dienos tema",
+"Pirmasis pokalbis",
+"Muzikinė pertrauka",
+"Klausytojų skambučiai",
+"Naujienų blokas",
+"Antras pokalbis",
+"Dienos apibendrinimas",
+"Atsisveikinimas su klausytojais"
+];
+
+function show(id){
+ document.querySelectorAll('.screen').forEach(s=>s.style.display='none');
+ document.getElementById(id).style.display='block';
+}
+
+function shuffle(arr){
+ return [...arr].sort(()=>Math.random()-0.5);
+}
+
+function startEvent(){
+ mode="event";
+ correctOrder=eventProgram;
+ start();
+}
+
+function startRadio(){
+ mode="radio";
+ correctOrder=radioProgram;
+ start();
+}
+
+function start(){
+ selected=[];
+ show("game");
+ document.getElementById("title").innerText=(mode=="event"?"🎭 Renginio programa":"📻 Radijo programa");
+ let area=document.getElementById("items");
+ area.innerHTML="";
+ shuffle(correctOrder).forEach(text=>{
+  let div=document.createElement("div");
+  div.className="item";
+  div.innerText=text;
+  div.onclick=function(){
+    if(div.classList.contains("selected")) return;
+    div.classList.add("selected");
+    selected.push(text);
+    div.innerText=text+" ("+selected.length+")";
+  };
+  area.appendChild(div);
+ });
+}
+
+function finish(){
+ let score=0;
+ for(let i=0;i<correctOrder.length;i++){
+  if(selected[i]===correctOrder[i]) score++;
+ }
+ let pct=Math.round(score/correctOrder.length*100);
+ show("end");
+ document.getElementById("result").innerText=
+  `Teisingai sudėliota: ${score} iš ${correctOrder.length} (${pct}%)`;
+}
+</script>
+
+</body>
+</html>
